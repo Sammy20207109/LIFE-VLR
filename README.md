@@ -11,7 +11,7 @@ Training code for **LVR**, **LVR + LIFE-VLR**, **MONET**, and **MONET + LIFE-VLR
 
 <!-- Replace figures/method.svg with the method figure, or update the image path below. -->
 <p align="center">
-  <img src="figures/method.svg" alt="Method overview" width="100%">
+  <img src="method.png" alt="Method overview" width="100%">
 </p>
 
 ## Installation
