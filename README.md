@@ -3,7 +3,15 @@
 # LIFE-VLR
 ### Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning
 
-Training code for **LVR**, **LVR + LIFE-VLR**, **MONET**, and **MONET + LIFE-VLR**.
+<p align="center">
+  <a href="PAPER_URL">
+    <img src="https://img.shields.io/badge/📄_Paper-B31B1B?style=for-the-badge" alt="Paper">
+  </a>
+  &nbsp;
+  <a href="CHECKPOINT_URL">
+    <img src="[https://img.shields.io/badge/🤗_Checkpoints-FFD21E?style=for-the-badge&logoColor=black](https://huggingface.co/collections/LinYuanMo/life-vlr)" alt="Checkpoints">
+  </a>
+</p>
 
 </div>
 
