@@ -1,4 +1,4 @@
-"""Launch the four supervised-training recipes on 3B or 8B backbones."""
+"""Launch the four supervised-training recipes on 3B, 8B, or 27B backbones."""
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-RECIPES = {size: json.loads((ROOT / f'configs/sft_{size}.json').read_text()) for size in ('3b', '8b')}
+RECIPES = {size: json.loads((ROOT / f'configs/sft_{size}.json').read_text()) for size in ('3b', '8b', '27b')}
 RECIPE = RECIPES['3b']
 
 def recipe_for(a):
@@ -30,9 +30,9 @@ class Step:
 def arguments(method, argv=None):
     family = 'lvr' if method.startswith('lvr') else 'monet'
     settings = RECIPES['3b']
-    p = argparse.ArgumentParser(description=f'Train {METHODS[method]} on a 3B or 8B backbone.',
+    p = argparse.ArgumentParser(description=f'Train {METHODS[method]} on a 3B, 8B, or 27B backbone.',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    p.add_argument('--backbone', choices=('3b', '8b'), default='3b', help='Backbone size and architecture')
+    p.add_argument('--backbone', choices=('3b', '8b', '27b'), default='3b', help='Backbone size and architecture')
     p.add_argument('--model', help='Pretrained model, tokenizer, and processor directory')
     p.add_argument('--data', default=f'assets/{"lvr_meta" if family == "lvr" else "monet_train"}.json',
                    help='LVR metadata file or MONET sample file')
@@ -50,10 +50,10 @@ def arguments(method, argv=None):
                        help='Prepare shared targets, train this branch, or run both steps')
     p.add_argument('--dry-run', action='store_true', help='Print commands without loading weights or writing files')
     a = p.parse_args(argv)
-    a.model = a.model or ('assets/base_model' if a.backbone == '3b' else 'assets/base_model_8b')
-    a.output = a.output or ('outputs/' + method + ('_8b' if a.backbone == '8b' else ''))
+    a.model = a.model or ('assets/base_model' if a.backbone == '3b' else 'assets/base_model_' + a.backbone)
+    a.output = a.output or ('outputs/' + method + ('' if a.backbone == '3b' else '_' + a.backbone))
     if family == 'monet':
-        a.shared_dir = a.shared_dir or ('outputs/monet_shared' if a.backbone == '3b' else 'outputs/monet_8b_shared')
+        a.shared_dir = a.shared_dir or ('outputs/monet_shared' if a.backbone == '3b' else 'outputs/monet_' + a.backbone + '_shared')
     if a.gpus < 1:
         p.error('GPU count must be positive')
     return a
@@ -79,7 +79,10 @@ def batching(a, family, stage=None):
         accumulation = a.stage1_accumulation if a.stage1_accumulation is not None else accumulation
     if micro < 1:
         raise ValueError('Microbatch must be positive')
-    divisor = a.gpus * micro
+    pack = recipe['examples_per_pack'] if family == 'lvr' and a.backbone == '27b' else 1
+    if pack > 1 and micro != 1:
+        raise ValueError('27B uses one packed item per GPU')
+    divisor = a.gpus * micro * pack
     if accumulation is None:
         accumulation = defaults['accumulation'] if a.gpus == settings['gpus'] and micro == defaults['microbatch'] else recipe['effective_batch'] // divisor
     if accumulation < 1 or divisor * accumulation != recipe['effective_batch']:
@@ -92,7 +95,7 @@ def build_plan(method, a):
     family = 'lvr' if method.startswith('lvr') else 'monet'
     enhanced = method.endswith('life_vlr')
     model, data, images, output = [relative(v, family) for v in (a.model, a.data, a.images, a.output)]
-    ds = relative('zero2.json', family)
+    ds = relative('zero3.json' if family == 'lvr' and a.backbone == '27b' else 'zero2.json', family)
     if family == 'lvr':
         r = settings['lvr']; micro, accumulation = batching(a, family)
         options = ['--model_id', model, '--data_path', data, '--output_dir', output,
@@ -115,18 +118,22 @@ def build_plan(method, a):
             '--save_total_limit', 5, '--dataloader_num_workers', 4,
             '--seed', settings['seed'], '--data_seed', settings['seed'], '--random_seed', settings['seed'],
             '--deepspeed', ds]
-        if a.backbone == '8b':
+        if a.backbone in ('8b', '27b'):
             unsupported = {'--coconut', '--lvr_head', '--latent_end_token', '--loss_lvr_fct',
                 '--loss_lvr_lambda', '--mode_switch_loss', '--online_checkpoint', '--disable_flash_attn2',
                 '--freeze_vision_tower', '--freeze_merger', '--freeze_llm'}
             options = [value for index in range(0, len(options), 2)
                        if options[index] not in unsupported for value in options[index:index + 2]]
             options += ['--profile', settings['profile'], '--variant', 'life_vlr' if enhanced else 'origin',
-                '--attn_implementation', 'flash_attention_2', '--latent_steps', settings['life_vlr']['latent_steps'],
+                '--attn_implementation', 'sdpa' if a.backbone == '27b' else 'flash_attention_2', '--latent_steps', settings['life_vlr']['latent_steps'],
                 '--subspace_rank', settings['life_vlr']['rank'], '--top_image_tokens', settings['life_vlr']['top_tokens'],
                 '--bbox_max_tokens', settings['life_vlr']['bbox_max_tokens'],
                 '--ground_weight', settings['life_vlr']['ground_weight'], '--feedback_beta', settings['life_vlr']['beta']]
-            return [Step('train', 'src.native8b.train', options)]
+            if a.backbone == '27b':
+                options[options.index('--save_steps') + 1] = 834
+                options += ['--origin_packing', True, '--use_liger_kernel', True,
+                            '--formation_layer', r['formation_layer']]
+            return [Step('train', 'src.native27b.train' if a.backbone == '27b' else 'src.native8b.train', options)]
         if enhanced:
             for name, value in settings['life_vlr'].items():
                 options += ['--life_vlr_' + name, value]
@@ -145,7 +152,10 @@ def build_plan(method, a):
         '--sft_stage3_img_tokens', r['stage3']['total_image_tokens']]
     def train(number, source, destination, variant, extra=()):
         stage = f'stage{number}'; s = r[stage]; micro, accumulation = batching(a, family, stage)
-        opts = common + ['--variant', variant, '--stage', 'sft_' + stage,
+        stage_common = list(common)
+        if a.backbone == '27b':
+            stage_common[stage_common.index('--deepspeed') + 1] = relative('zero3_cpu.json' if number == 1 else 'zero2_cpu.json', family)
+        opts = stage_common + ['--variant', variant, '--stage', 'sft_' + stage,
             '--load_model_path', source, '--save_model_path', destination,
             '--bsz', micro, '--grad_accum_steps', accumulation,
             '--epochs', s['epochs'], '--max_steps', s['updates'], '--ce_emphasize_factor', s['ce_weight'],
@@ -271,7 +281,7 @@ def main(method, argv=None):
             raise ValueError('Prepare the pretrained model and training inputs; see README.md')
         config = json.loads((local_path(a.model) / 'config.json').read_text())
         text = config.get('text_config', config)
-        expected = ('qwen2_5_vl', 2048, 36) if a.backbone == '3b' else ('qwen3_vl', 4096, 36)
+        expected = {'3b': ('qwen2_5_vl', 2048, 36), '8b': ('qwen3_vl', 4096, 36), '27b': ('qwen3_5', 5120, 64)}[a.backbone]
         if (config.get('model_type'), text.get('hidden_size'), text.get('num_hidden_layers')) != expected:
             raise ValueError(f'Backbone {a.backbone} requires model type, hidden size, and depth {expected}')
         output = local_path(a.output)

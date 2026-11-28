@@ -38,23 +38,23 @@ def arguments(argv=None, cache=False):
         a.stage = 'sft_stage1' if a.kind == 'observations' else 'sft_stage2'
         if a.kind == 'observations' and a.variant != 'origin':
             p.error('Observation targets must be extracted from the baseline Stage1 model')
-    elif a.stage != 'sft_stage1' and a.max_steps != 1000:
-        p.error('MONet Stage2 and Stage3 require 1000 updates; the Stage3 readout curriculum uses 200/400/400 updates')
+    elif a.stage != 'sft_stage1' and a.max_steps != (500 if a.profile == 'base_27b' else 1000):
+        p.error('Use the configured backbone training duration: 500 updates for 27B, 1000 for 3B/8B')
     elif a.stage == 'sft_stage1' and a.variant != 'origin':
         p.error('Stage1 uses the MONet baseline objective')
     (source, destination) = (Path(a.load_model_path).resolve(), Path(a.save_model_path).resolve())
     if source == destination or source in destination.parents or destination in source.parents:
         p.error('Output must be separate from source checkpoint')
-    if a.deepspeed and json.loads(Path(a.deepspeed).read_text()).get('zero_optimization', {}).get('stage') == 3:
+    if a.stage != 'sft_stage1' and a.deepspeed and json.loads(Path(a.deepspeed).read_text()).get('zero_optimization', {}).get('stage') == 3:
         p.error('This MONET dynamic latent implementation uses ZeRO-2; ZeRO-3 variable module traversal is not supported')
     return a
 
 def configure(config, a, processor, restore=False):
     from .data import prepare_processor
     validate_config(config.to_dict(), a.profile)
-    marker = dict(name='training_v1', profile=a.profile, variant=a.variant, latent_size=a.latent_size, alignment_layer='all_layers', stage1_epochs=4, stage2_steps=1000, stage3_steps=1000, gradient_policy='origin_detached_previous_latent_inputs', mask_policy='helper_pruned_readout' if config.model_type == 'qwen3_5' else 'monet_4d_helper_mask')
+    marker = dict(name='training_v1', profile=a.profile, variant=a.variant, latent_size=a.latent_size, alignment_layer='all_layers', stage1_epochs=1 if a.profile == 'base_27b' else 4, stage2_steps=500 if a.profile == 'base_27b' else 1000, stage3_steps=500 if a.profile == 'base_27b' else 1000, gradient_policy='origin_detached_previous_latent_inputs', mask_policy='helper_pruned_readout' if config.model_type == 'qwen3_5' else 'monet_4d_helper_mask')
     if a.variant == 'life_vlr':
-        marker.update(rank=a.life_vlr_rank, top_tokens=a.life_vlr_top_tokens, beta=a.life_vlr_beta, ground_weight=a.life_vlr_ground_weight, region_max_tokens=a.life_vlr_region_max_tokens, stage3_curriculum=[200, 400, 400])
+        marker.update(rank=a.life_vlr_rank, top_tokens=a.life_vlr_top_tokens, beta=a.life_vlr_beta, ground_weight=a.life_vlr_ground_weight, region_max_tokens=a.life_vlr_region_max_tokens, stage3_curriculum=[100, 200, 200] if a.profile == 'base_27b' else [200, 400, 400])
     if restore and (getattr(config, 'training_recipe', None) != marker or config.stage != a.stage):
         raise ValueError('Resume checkpoint profile, branch, stage or MONET recipe mismatch')
     prepare_processor(processor, config, add_tokens=a.stage == 'sft_stage1' and (not restore))

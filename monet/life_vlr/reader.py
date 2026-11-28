@@ -1,12 +1,12 @@
 import torch
 
-def readout_context(global_step):
+def readout_context(global_step, total_steps=1000):
     step = int(global_step)
     if step < 0:
         raise ValueError('global_step must be nonnegative')
-    if step < 200:
+    if step < total_steps // 5:
         return 'full'
-    if step < 600:
+    if step < total_steps * 3 // 5:
         return 'question_latent'
     return 'image_latent'
 

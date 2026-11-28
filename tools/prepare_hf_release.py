@@ -81,7 +81,7 @@ def main():
     p.add_argument('--source', type=Path, required=True)
     p.add_argument('--destination', type=Path, required=True)
     p.add_argument('--method', choices=METHODS, required=True)
-    p.add_argument('--backbone', choices=('3b', '8b'), required=True)
+    p.add_argument('--backbone', choices=('3b', '8b', '27b'), required=True)
     a = p.parse_args()
     prepare(a.source, a.destination, a.method, a.backbone)
 

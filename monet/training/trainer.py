@@ -149,7 +149,7 @@ class MonetTrainer(Trainer):
                     loss = ce + a.alignment_weight * alignment
             else:
                 full.update(alignment_poss=inputs['student_alignment_poss'], teacher_hidden_states_for_alignment=load_teacher(a.teacher_latent_dir, inputs['metadata'], 'latent', a.teacher_cache_signature))
-                context = readout_context(self.state.global_step) if combo else 'full'
+                context = readout_context(self.state.global_step, self.args.max_steps) if combo else 'full'
                 if context == 'full':
                     full['loss_type'] = ['ce', 'alignment']
                     result = model(**full)

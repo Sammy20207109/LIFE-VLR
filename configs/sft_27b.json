@@ -1,0 +1,82 @@
+{
+  "profile": "base_27b",
+  "gpus": 8,
+  "seed": 42,
+  "learning_rate": 1e-05,
+  "adam_beta1": 0.9,
+  "adam_beta2": 0.999,
+  "adam_epsilon": 1e-08,
+  "max_grad_norm": 1.0,
+  "zero_stage": 3,
+  "lvr": {
+    "updates": 2500,
+    "microbatch": 1,
+    "accumulation": 1,
+    "effective_batch": 32,
+    "examples_per_pack": 4,
+    "packing_tokens": 16384,
+    "weight_decay": 0.1,
+    "scheduler": "cosine",
+    "warmup_ratio": 0.03,
+    "image_min_pixels": 131072,
+    "image_max_pixels": 5242880,
+    "baseline_mse_weight": 0.1,
+    "curriculum": [
+      500,
+      1000,
+      1000
+    ],
+    "formation_layer": 3,
+    "origin_packing": true
+  },
+  "monet": {
+    "effective_batch": 128,
+    "weight_decay": 0.01,
+    "scheduler": "linear",
+    "warmup_updates": 10,
+    "save_updates": 250,
+    "latent_slots": 8,
+    "alignment_weight": 2.0,
+    "latent_only_multiplier": 2.0,
+    "stage1": {
+      "epochs": 1,
+      "updates": -1,
+      "microbatch": 1,
+      "accumulation": 16,
+      "ce_weight": 2,
+      "total_image_tokens": 2000,
+      "per_image_tokens": 1280
+    },
+    "stage2": {
+      "epochs": 2,
+      "updates": 500,
+      "microbatch": 1,
+      "accumulation": 16,
+      "ce_weight": 4,
+      "total_image_tokens": 768,
+      "per_image_tokens": 768
+    },
+    "stage3": {
+      "epochs": 2,
+      "updates": 500,
+      "microbatch": 1,
+      "accumulation": 16,
+      "ce_weight": 4,
+      "total_image_tokens": 1024,
+      "per_image_tokens": 1024
+    },
+    "curriculum": [
+      100,
+      200,
+      200
+    ]
+  },
+  "life_vlr": {
+    "latent_steps": 4,
+    "rank": 16,
+    "top_tokens": 128,
+    "bbox_max_tokens": 128,
+    "ground_weight": 0.1,
+    "beta": 0.2
+  }
+}

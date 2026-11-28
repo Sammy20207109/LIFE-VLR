@@ -16,3 +16,5 @@ outputs/
 .upload-venv/
 hf_release/
 hf_cache/
+
+.venv-27b/
