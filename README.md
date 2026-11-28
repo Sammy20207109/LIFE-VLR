@@ -5,11 +5,11 @@
 
 <p align="center">
   <a href="PAPER_URL">
-    <img src="https://img.shields.io/badge/📄_Paper-B31B1B?style=for-the-badge" alt="Paper">
+    <img src="https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge" alt="Paper">
   </a>
   &nbsp;
-  <a href="CHECKPOINT_URL">
-    <img src="[https://img.shields.io/badge/🤗_Checkpoints-FFD21E?style=for-the-badge&logoColor=black](https://huggingface.co/collections/LinYuanMo/life-vlr)" alt="Checkpoints">
+  <a href="https://huggingface.co/collections/LinYuanMo/life-vlr">
+    <img src="https://img.shields.io/badge/%F0%9F%A4%97_Checkpoints-FFD21E?style=for-the-badge" alt="Checkpoints">
   </a>
 </p>
 
