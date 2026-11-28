@@ -18,3 +18,16 @@ hf_release/
 hf_cache/
 
 .venv-27b/
+
+# Local environments and validation artifacts
+.venv*/
+/check.py
+/smoke_test*.py
+/tests/
+/.github/workflows/check.yml
+*.zip
+*.tar
+*.tar.gz
+*.ckpt
+*.pth
+wandb/
