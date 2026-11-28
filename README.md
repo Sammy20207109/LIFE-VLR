@@ -4,6 +4,18 @@
 ### Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning
 
 <p align="center">
+  Hangui Lin<sup>1</sup>, Yan Shu<sup>2</sup>, Zequn Yang<sup>3</sup>, Xuanming Shang<sup>3</sup>,<br>
+  Yuhang Han<sup>4</sup>, Wenbin Duan<sup>1</sup>, Teng Long<sup>2</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup> <a href="https://uir.edu.cn">University of International Relations</a><br>
+  <sup>2</sup> <a href="https://unitn.it">University of Trento</a><br>
+  <sup>3</sup> <a href="https://sjtu.edu.cn">Shanghai Jiao Tong University</a><br>
+  <sup>4</sup> <a href="https://hkust-gz.edu.cn">The Hong Kong University of Science and Technology</a>
+</p>
+
+<p align="center">
   <a href="PAPER_URL">
     <img src="https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge" alt="Paper">
   </a>
@@ -15,9 +27,9 @@
 
 </div>
 
-## Method
 
-<!-- Replace figures/method.svg with the method figure, or update the image path below. -->
+Visual latent reasoning uses continuous hidden states as intermediate representations for multimodal tasks. We systematically examine three stages of a latent state's lifecycle: **formation**, **evolution**, and **readout**. We find that earlier decoder layers retain stronger visual alignment, preserving visual focus matters more than cross-step state variation, and task information retained in latent states is underutilized during answer prediction. Guided by these findings, **LIFE-VLR** combines visually aligned layer selection, visual subspace grounding, and a staged readout curriculum. Across nine benchmarks, LVR and MONET, and backbones spanning 3B to 27B parameters, LIFE-VLR improves accuracy in 51 of 54 comparisons by up to 17.35 percentage points and maintains gains after reinforcement learning.
+
 <p align="center">
   <img src="method.png" alt="Method overview" width="100%">
 </p>
