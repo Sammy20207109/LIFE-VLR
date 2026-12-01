@@ -16,13 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/pdf/2611.39353">
-    <img src="https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge" alt="Paper">
-  </a>
+  <a href="https://arxiv.org/pdf/2611.39353"><img src="https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge" alt="Paper"></a>
   &nbsp;
-  <a href="https://huggingface.co/collections/LinYuanMo/life-vlr">
-    <img src="https://img.shields.io/badge/%F0%9F%A4%97_Checkpoints-FFD21E?style=for-the-badge" alt="Checkpoints">
-  </a>
+  <a href="https://huggingface.co/collections/LinYuanMo/life-vlr"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Checkpoints-FFD21E?style=for-the-badge" alt="Checkpoints"></a>
 </p>
 
 </div>
@@ -126,4 +122,12 @@ This implementation builds on LVR, MONET, Transformers, and DeepSpeed.
 
 ## Citation
 
-<!-- Add the paper link and citation here. -->
+<!--@misc{lin2026lifevlrrevisitingformationevolution,
+      title={LIFE-VLR: Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning}, 
+      author={Hangui Lin and Yan Shu and Zequn Yang and Xuanming Shang and Yuhang Han and Wenbin Duan and Teng Long},
+      year={2026},
+      eprint={2611.39353},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2611.39353}, 
+} -->
