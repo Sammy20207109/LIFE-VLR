@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="PAPER_URL">
+  <a href="https://arxiv.org/pdf/2611.39353">
     <img src="https://img.shields.io/badge/Paper-B31B1B?style=for-the-badge" alt="Paper">
   </a>
   &nbsp;
