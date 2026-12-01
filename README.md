@@ -121,8 +121,8 @@ Checkpoints are saved under `outputs/<method>/` for 3B and `outputs/<method>_<si
 This implementation builds on LVR, MONET, Transformers, and DeepSpeed.
 
 ## Citation
-
-<!--@misc{lin2026lifevlrrevisitingformationevolution,
+```bash
+@misc{lin2026lifevlrrevisitingformationevolution,
       title={LIFE-VLR: Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning}, 
       author={Hangui Lin and Yan Shu and Zequn Yang and Xuanming Shang and Yuhang Han and Wenbin Duan and Teng Long},
       year={2026},
@@ -130,4 +130,5 @@ This implementation builds on LVR, MONET, Transformers, and DeepSpeed.
       archivePrefix={arXiv},
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2611.39353}, 
-} -->
+}
+```
