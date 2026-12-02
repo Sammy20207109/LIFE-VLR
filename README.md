@@ -4,15 +4,16 @@
 ### Revisiting Formation, Evolution, and Readout in Visual Latent Reasoning
 
 <p align="center">
-  Hangui Lin<sup>1</sup>, Yan Shu<sup>2</sup>, Zequn Yang<sup>3</sup>, Xuanming Shang<sup>3</sup>,<br>
-  Yuhang Han<sup>4</sup>, Wenbin Duan<sup>1</sup>, Teng Long<sup>2</sup>
+  Hangui Lin<sup>1</sup>, Yan Shu<sup>2</sup>, Zequn Yang<sup>1,3</sup>, Xuanming Shang<sup>1,3</sup>,<br>
+  Yuhang Han<sup>1,3,4</sup>, Wenbin Duan<sup>5</sup>, Teng Long<sup>2</sup>
 </p>
 
 <p align="center">
-  <sup>1</sup> <a href="https://uir.edu.cn">University of International Relations</a><br>
+  <sup>1</sup> Shadoweave<br>
   <sup>2</sup> <a href="https://unitn.it">University of Trento</a><br>
   <sup>3</sup> <a href="https://sjtu.edu.cn">Shanghai Jiao Tong University</a><br>
-  <sup>4</sup> <a href="https://hkust-gz.edu.cn">The Hong Kong University of Science and Technology</a>
+  <sup>4</sup> <a href="https://hkust-gz.edu.cn">The Hong Kong University of Science and Technology (Guangzhou)</a><br>
+  <sup>5</sup> <a href="https://uir.edu.cn">University of International Relations</a>
 </p>
 
 <p align="center">
