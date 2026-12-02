@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <sup>1</sup> Shadoweave<br>
+  <sup>1</sup> <a href="https://shadoweave.ai/">Shadoweave</a><br>
   <sup>2</sup> <a href="https://unitn.it">University of Trento</a><br>
   <sup>3</sup> <a href="https://sjtu.edu.cn">Shanghai Jiao Tong University</a><br>
   <sup>4</sup> <a href="https://hkust-gz.edu.cn">The Hong Kong University of Science and Technology (Guangzhou)</a><br>
